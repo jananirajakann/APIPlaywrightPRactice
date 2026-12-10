@@ -1,79 +1,27 @@
-import { test, expect,request, type APIRequestContext } from '@playwright/test';
+import { test, expect } from '../fixtures/pom-fixture';
 
-let reqContext2: APIRequestContext;
-test.beforeAll(async () => {
-   reqContext2 = await request.newContext({
-    baseURL: 'https://restful-booker.herokuapp.com',
-    extraHTTPHeaders  : {
-    'Accept': 'application/json'
-  }
-  });
-  
-  const response = await reqContext2.get("/booking");
-  console.log(await response.text());
-  expect(response.ok()).toBeTruthy();
+test('GET /booking returns a list', async ({ bookingApi }) => {
+  const response = await bookingApi.getBookings();
+
+  expect(response.status()).toBe(200);
+  expect(await response.json()).toEqual(expect.any(Array));
 });
 
+test('GET /booking/{id} returns a booking', async ({ bookingApi }) => {
+  const response = await bookingApi.getBooking(1);
 
-
-
-
-//Method1:create a new context and make a get call using fixture request
-
-test("x-api-get-call", async ({ request }) => {
-  const response = await request.get("https://restful-booker.herokuapp.com/booking",{headers: {
-    'Accept': 'application/json'
-  }});
-  console.log(await response.text());
-  expect(response.ok()).toBeTruthy();
+  expect(response.status()).toBe(200);
+  const booking = await response.json();
+  expect(booking).toHaveProperty('firstname');
+  expect(booking).toHaveProperty('lastname');
 });
 
+test('GET /booking supports name filters', async ({ bookingApi }) => {
+  const response = await bookingApi.getBookings({
+    firstname: 'Jim',
+    lastname: 'Brown',
+  });
 
-//Method 2:create a new context and make a get call using newContext method
-test("x-api-get-call-2", async () => {
-const reqContext = await request.newContext({
-  baseURL: 'https://restful-booker.herokuapp.com',
-  extraHTTPHeaders: {
-    'Accept': 'application/json'
-  }
+  expect(response.status()).toBe(200);
+  expect(await response.json()).toEqual(expect.any(Array));
 });
-const response = await reqContext.get("/booking");
-console.log(await response.text());
-expect(response.ok()).toBeTruthy();
-  });
-
-
-
-
-//Method 3: create a new context in beforeAll and make a get call using that context
-test("x-api-get-call-3", async () => {
-    const response = await reqContext2.get("/booking"); 
-  console.log(await response.text());
-  expect(response.ok()).toBeTruthy();
-  });
-//Method 4: create a new context in config file and make a get call using that context
-  //fourth way is used in config file to set the baseURL and then we can use the request fixture to make the get call
-  test("x-api-get-call-4", async ({ request }) => {
-    const response = await request.get("/booking");
-    console.log(await response.text());
-    expect(response.ok()).toBeTruthy();
-  });
-
-
-  test("x-api-get-call-5 - path parameter", async ({ request }) => {
-    const response = await request.get("/booking/1");
-    console.log(await response.text());
-    expect(response.ok()).toBeTruthy();
-  });
-
-  test("x-api-get-call-6 - query parameter", async ({ request }) => {
-    const response = await request.get("/booking", {
-      params: {
-        firstname: "Jim",
-        lastname: "Brown"
-      }
-    });
-    console.log(await response.text());
-    expect(response.ok()).toBeTruthy();
-    expect(response.status()).toBe(200);
-  });
