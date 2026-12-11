@@ -25,3 +25,8 @@ test('GET /booking supports name filters', async ({ bookingApi }) => {
   expect(response.status()).toBe(200);
   expect(await response.json()).toEqual(expect.any(Array));
 });
+
+
+
+
+

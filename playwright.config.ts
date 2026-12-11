@@ -1,4 +1,4 @@
-import { defineConfig } from '@playwright/test';
+import { defineConfig, devices } from '@playwright/test';
 import { config as loadEnv } from 'dotenv';
 import path from 'node:path';
 
@@ -9,9 +9,9 @@ if (error) {
   throw error;
 }
 
-const baseURL = process.env.API_BASE_URL;
+const baseURL = process.env.BASE_URL;
 if (!baseURL) {
-  throw new Error(`API_BASE_URL is missing from ${envFile}`);
+  throw new Error(`BASE_URL is missing from ${envFile}`);
 }
 
 /**
@@ -19,6 +19,10 @@ if (!baseURL) {
  * https://github.com/motdotla/dotenv
  */
 // import dotenv from 'dotenv';
+import dotenv from 'dotenv';//janani
+dotenv.config({ 
+  path: process.env.ENV_NAME ? `./env-files/.env.${process.env.ENV_NAME}` :`/env-files/.env.qa`
+  });
 // import path from 'path';
 // dotenv.config({ path: path.resolve(__dirname, '.env') });
 
@@ -48,8 +52,14 @@ export default defineConfig({
   },
 
   projects: [
-    {
-      name: 'api',
-    },
-  ],
+ // { name: 'api' },
+  {
+    name: 'chromium',
+    use: { ...devices['Desktop Chrome'] },
+  },
+  {
+    name: 'firefox',
+    use: { ...devices['Desktop Firefox'] },
+  },
+],
 });
